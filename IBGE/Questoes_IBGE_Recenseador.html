@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caderno de Questões IBGE</title>
+<style>
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --surface-2: #f0eee8;
+    --text: #1d1f22;
+    --muted: #5f646b;
+    --border: #dedad1;
+    --accent: #1f5f8b;
+    --accent-soft: #e3eef6;
+    --ok: #1d7a46;
+    --ok-soft: #e2f3e8;
+    --bad: #a8402f;
+    --bad-soft: #f8e7e3;
+    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 2px 8px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #15171a;
+      --surface: #1d2024;
+      --surface-2: #25292e;
+      --text: #e8e9eb;
+      --muted: #a2a8b0;
+      --border: #33383e;
+      --accent: #7db7e0;
+      --accent-soft: #1f3342;
+      --ok: #6fcf97;
+      --ok-soft: #1c3527;
+      --bad: #f08b78;
+      --bad-soft: #3d231e;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #15171a;
+    --surface: #1d2024;
+    --surface-2: #25292e;
+    --text: #e8e9eb;
+    --muted: #a2a8b0;
+    --border: #33383e;
+    --accent: #7db7e0;
+    --accent-soft: #1f3342;
+    --ok: #6fcf97;
+    --ok-soft: #1c3527;
+    --bad: #f08b78;
+    --bad-soft: #3d231e;
+    --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+  header h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -.01em; }
+  header p { margin: 0; color: var(--muted); }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 8px;
+  }
+  .toolbar input, .toolbar select, .toolbar button {
+    font: inherit; font-size: .95rem;
+    padding: 8px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  }
+  .toolbar input { flex: 1 1 220px; min-width: 0; }
+  .toolbar button { cursor: pointer; }
+  .toolbar button:hover { background: var(--surface-2); }
+  .count { color: var(--muted); font-size: .9rem; margin: 4px 0 0; }
+
+  section.prova { margin-top: 32px; }
+  section.prova h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .links a {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    text-decoration: none; font-size: .9rem; font-weight: 600;
+  }
+  .links a:hover { text-decoration: underline; }
+  .links .note { color: var(--muted); font-size: .85rem; align-self: center; }
+
+  details.q {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 10px; box-shadow: var(--shadow);
+  }
+  details.q > summary {
+    list-style: none; cursor: pointer;
+    display: flex; align-items: baseline; gap: 12px;
+    padding: 14px 16px;
+  }
+  details.q > summary::-webkit-details-marker { display: none; }
+  details.q > summary::before {
+    content: "▸"; color: var(--muted); transition: transform .15s; flex: none;
+  }
+  details.q[open] > summary::before { transform: rotate(90deg); }
+  .num { font-weight: 700; flex: none; }
+  .tag {
+    flex: none; font-size: .78rem; font-weight: 600;
+    padding: 2px 8px; border-radius: 6px;
+    background: var(--surface-2); color: var(--muted);
+  }
+  .assunto { flex: 1; min-width: 0; }
+  .body { padding: 0 20px 20px; border-top: 1px solid var(--border); }
+  .body h3 {
+    font-size: .8rem; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); margin: 20px 0 8px;
+  }
+  blockquote {
+    margin: 0 0 8px; padding: 8px 14px;
+    border-left: 3px solid var(--border); color: var(--text); font-style: italic;
+  }
+  ol.alts { list-style: none; padding: 0; margin: 0; }
+  ol.alts li {
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  ol.alts li.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .alt-head { display: flex; gap: 10px; align-items: baseline; }
+  .letra { font-weight: 700; flex: none; }
+  .mark { margin-left: auto; font-weight: 700; flex: none; }
+  li.ok .mark { color: var(--ok); }
+  li:not(.ok) .mark { color: var(--bad); }
+  .why { color: var(--muted); font-size: .92rem; margin-top: 4px; }
+  li.ok .why { color: var(--text); }
+  .gabarito {
+    display: inline-block; font-weight: 700; color: var(--ok);
+    background: var(--ok-soft); padding: 4px 12px; border-radius: 8px;
+  }
+  .regra { background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; }
+  .regra p { margin: 0 0 6px; }
+  .regra p:last-child { margin-bottom: 0; }
+  ul.memo { margin: 0; padding-left: 20px; }
+  .empty { color: var(--muted); padding: 24px 0; }
+  .hidden { display: none; }
+  @media (max-width: 560px) {
+    details.q > summary { flex-wrap: wrap; row-gap: 4px; }
+    .assunto { flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Caderno de Questões – IBGE Recenseador</h1>
+    <p>Clique em uma questão para ver o enunciado e a explicação.</p>
+  </header>
+
+  <div class="toolbar">
+    <input id="busca" type="search" placeholder="Buscar por assunto ou palavra do enunciado…" aria-label="Buscar">
+    <select id="disciplina" aria-label="Filtrar por disciplina"></select>
+    <button id="abrir" type="button">Abrir todas</button>
+    <button id="fechar" type="button">Fechar todas</button>
+  </div>
+  <p class="count" id="count"></p>
+
+  <section class="prova materiais" id="materiais"></section>
+
+  <main id="lista"></main>
+</div>
+
+<script>
+/* ============================================================
+   MATERIAL DO CONCURSO — arquivos da pasta e links externos
+   ============================================================ */
+const MATERIAIS = {
+  titulo: "Material do concurso 2027 – Recenseador (Cesgranrio)",
+  links: [
+    { rotulo: "📋 Edital", arquivo: "Edital.pdf" },
+    { rotulo: "📘 Manual (Apostila do Recenseador)", arquivo: "Apostila IBGE Recenseador.pdf" },
+    { rotulo: "🌐 Página do processo seletivo na Cesgranrio", url: "https://concursos.cesgranrio.org.br/portal/avaliacoes/33" }
+  ]
+};
+
+/* ============================================================
+   PROVAS — cada prova tem um título e links para os PDFs
+   (caminhos relativos a esta pasta).
+   ============================================================ */
+const PROVAS = [
+  {
+    id: "fgv2017",
+    titulo: "Prova FGV 2017 – Recenseador (Censo Agropecuário)",
+    links: [
+      { rotulo: "📄 Prova – Tipo 1", arquivo: "Prova Tipo 1 IBGE - 2017 - Recenseador - FGV.pdf" },
+      { rotulo: "✅ Gabarito definitivo", arquivo: "Gabarito 1 IBGE - 2017 - Recenseador - FGV.pdf" }
+    ],
+    nota: "Use a coluna do Tipo 1 no gabarito."
+  }
+];
+
+/* ============================================================
+   QUESTÕES — uma entrada por /elencarAssunto
+   ============================================================ */
+const QUESTOES = [
+  {
+    prova: "fgv2017",
+    numero: 8,
+    disciplina: "Língua Portuguesa",
+    assunto: "Regência verbal: pronome relativo \"que\" precedido de preposição",
+    enunciado: `
+      <blockquote>“Porque o império romano crescia e eles precisavam indicar o clã a que a pessoa pertencia ou o lugar onde tinha nascido”.</blockquote>
+      <p>Nesse segmento do texto 3 há o emprego correto do termo “que” precedido da preposição “a” em razão de estar na mesma oração o verbo “pertencer”, que exige essa preposição.</p>
+      <p>A frase abaixo que está correta nesse mesmo aspecto é:</p>`,
+    resposta: "E",
+    alternativas: [
+      { l: "A", t: "O prato que mais gosta é lagosta.",
+        why: "Quem gosta, gosta <strong>de</strong> algo: “gosta <strong>do</strong> prato”. Falta a preposição “de”. Correto: “O prato <strong>de que</strong> mais gosta é lagosta.”" },
+      { l: "B", t: "O local que fui na semana passada é bastante interessante.",
+        why: "Quem vai, vai <strong>a</strong> algum lugar: “fui <strong>ao</strong> local”. Falta a preposição “a”. Correto: “O local <strong>a que</strong> fui…” ou “O local <strong>aonde</strong> fui…”" },
+      { l: "C", t: "Esta é a cena a que todos aplaudiram.",
+        why: "Sobra preposição: “aplaudir” não pede preposição (aplaudiram <strong>a cena</strong>). Correto: “Esta é a cena <strong>que</strong> todos aplaudiram.”" },
+      { l: "D", t: "Esse foi o questionário a que eles preencheram.",
+        why: "Sobra preposição: “preencher” não pede preposição (preencheram <strong>o questionário</strong>). Correto: “Esse foi o questionário <strong>que</strong> eles preencheram.”" },
+      { l: "E", t: "Essas foram as ordens a que eles obedeceram.",
+        why: "Quem obedece, obedece <strong>a</strong> algo: “obedeceram <strong>às</strong> ordens”. O verbo pede “a”, e ela vem antes do “que”, igual a “pertencer a” no texto." }
+    ],
+    regra: `
+      <p><strong>Regra:</strong> quando o “que” é pronome relativo (retoma uma palavra anterior), a preposição exigida pelo verbo da oração dele vem <strong>antes do “que”</strong>.</p>
+      <p><strong>Teste prático:</strong> troque o “que” pela palavra retomada e veja se o verbo pede preposição. Ex.: “o clã <strong>a que</strong> a pessoa pertencia” → a pessoa pertencia <strong>ao clã</strong>.</p>`,
+    memorizar: [
+      "“Obedecer” e “desobedecer” pedem <strong>“a”</strong> (obedecer <strong>às</strong> leis, desobedecer <strong>ao</strong> pai). As bancas cobram muito esses dois.",
+      "“Aplaudir” e “preencher” <strong>não</strong> pedem preposição.",
+      "Cuidado com (C) e (D): imitam a forma “a que” do enunciado, mas o verbo delas não pede preposição. O que decide é sempre o <strong>verbo da oração do “que”</strong>."
+    ]
+  },
+  {
+    prova: "fgv2017",
+    numero: 9,
+    disciplina: "Língua Portuguesa",
+    assunto: "Posição do adjetivo e mudança de sentido",
+    enunciado: `
+      <p>O par abaixo que muda de sentido se for invertida a posição de seus dois elementos é:</p>`,
+    resposta: "A",
+    alternativas: [
+      { l: "A", t: "vários motivos;",
+        why: "<strong>Muda:</strong> “vários motivos” = <strong>muitos</strong> motivos (quantidade); “motivos vários” = motivos <strong>variados</strong>, diferentes entre si (qualidade)." },
+      { l: "B", t: "grande porte;",
+        why: "Não muda: nas duas posições “grande” indica tamanho, porque “porte” já é uma medida." },
+      { l: "C", t: "animais menores;",
+        why: "Não muda: nas duas ordens “menores” compara tamanho; “os menores animais” só fica mais enfático." },
+      { l: "D", t: "grandes áreas;",
+        why: "<strong>Armadilha.</strong> Não muda: “área” é algo que se mede, então “grande” só pode significar extensa. O sentido de “importante” só aparece com pessoas, obras e ideias." },
+      { l: "E", t: "cruel desalojamento.",
+        why: "Não muda: adjetivo de avaliação; antes do substantivo só soa mais expressivo." }
+    ],
+    regra: `
+      <p><strong>Regra:</strong> alguns adjetivos mudam de sentido conforme a posição. <strong>Depois</strong> do substantivo → sentido próprio, objetivo. <strong>Antes</strong> do substantivo → pode ganhar sentido de quantidade, figurado ou de avaliação.</p>
+      <p>Exemplo clássico: “um <strong>grande homem</strong>” (importante) × “um <strong>homem grande</strong>” (alto, corpulento).</p>`,
+    memorizar: [
+      "<strong>vários</strong> motivos (muitos) × motivos <strong>vários</strong> (variados)",
+      "<strong>diversos</strong> livros (muitos) × livros <strong>diversos</strong> (diferentes)",
+      "<strong>pobre</strong> homem (coitado) × homem <strong>pobre</strong> (sem dinheiro)",
+      "<strong>grande</strong> homem (importante) × homem <strong>grande</strong> (alto)",
+      "<strong>certo</strong> dia (um dia qualquer) × dia <strong>certo</strong> (dia exato)",
+      "<strong>simples</strong> questão (mera, só uma questão) × questão <strong>simples</strong> (fácil)"
+    ]
+  },
+  {
+    prova: "fgv2017",
+    numero: 11,
+    disciplina: "Língua Portuguesa",
+    assunto: "Relações lógico-semânticas entre segmentos: causa",
+    enunciado: `
+      <blockquote>“a caça predatória de animais de grande porte e de alguns animais menores; <u>todos esses animais, de uma forma ou de outra, rendem expressivos lucros</u>”.</blockquote>
+      <p>O segmento (texto 4) sublinhado, em relação ao trecho anterior, funciona como sua:</p>`,
+    resposta: "B",
+    alternativas: [
+      { l: "A", t: "finalidade;",
+        why: "Finalidade é o <strong>objetivo</strong> de uma ação (<em>para, a fim de, para que</em>): “caçam <strong>para</strong> obter lucros”. O segmento não diz o que os caçadores pretendem; ele afirma um <strong>fato</strong> sobre os animais (eles rendem lucros) que explica a caça." },
+      { l: "B", t: "causa;",
+        why: "O segmento explica o <strong>porquê</strong> da caça predatória. Teste: “a caça predatória desses animais, <strong>porque</strong> todos eles rendem expressivos lucros”. O sentido se mantém: os animais são caçados por serem lucrativos." },
+      { l: "C", t: "consequência;",
+        why: "Consequência seria um <strong>resultado</strong> da caça (<em>de modo que, por isso</em>). Teste: “há caça predatória, <strong>de modo que</strong> os animais rendem lucros”. Não faz sentido: a caça não torna os animais lucrativos; eles já são, e por isso são caçados." },
+      { l: "D", t: "conclusão;",
+        why: "Conclusão é uma <strong>dedução</strong> tirada do que veio antes (<em>logo, portanto</em>). Teste: “há caça predatória; <strong>logo</strong>, os animais rendem lucros”. Inverte a lógica do texto." },
+      { l: "E", t: "proporção.",
+        why: "Proporção indica que duas coisas <strong>variam juntas</strong> (<em>à medida que, quanto mais… mais</em>). O segmento não tem nenhuma ideia de aumento ou diminuição gradual." }
+    ],
+    regra: `
+      <p><strong>Regra:</strong> quando dois segmentos vêm ligados só por pontuação (aqui, o ponto e vírgula), sem conjunção, a relação entre eles fica <strong>implícita</strong>. Para descobrir qual é, encaixe entre eles a conjunção típica de cada relação e veja qual mantém o sentido.</p>
+      <p>Aqui só <strong>“porque”</strong> funciona: o trecho sublinhado é a <strong>causa</strong> (o motivo) da caça predatória.</p>`,
+    memorizar: [
+      "<strong>Causa</strong> (o motivo, vem “antes” do fato): porque, pois, já que, visto que, uma vez que.",
+      "<strong>Consequência</strong> (o resultado, vem “depois” do fato): de modo que, de forma que, tanto que, por isso.",
+      "<strong>Finalidade</strong> (o objetivo): para, para que, a fim de que.",
+      "<strong>Conclusão</strong> (dedução): logo, portanto, por conseguinte, então.",
+      "<strong>Proporção</strong> (variação conjunta): à medida que, à proporção que, quanto mais… mais.",
+      "Para separar <strong>causa</strong> de <strong>consequência</strong>, pergunte: o segmento explica <em>por que</em> o fato aconteceu (causa) ou mostra <em>o que</em> ele provocou (consequência)?"
+    ]
+  },
+  {
+    prova: "fgv2017",
+    numero: 24,
+    disciplina: "Matemática",
+    assunto: "MDC: dividir em grupos iguais com o menor número de grupos",
+    enunciado: `
+      <p>João recebeu 32 relatórios verdes e 40 relatórios vermelhos. Ele deve colocar esses relatórios em envelopes da seguinte forma:</p>
+      <ul>
+        <li>Todos os envelopes devem conter a mesma quantidade de relatórios.</li>
+        <li>Nenhum envelope pode misturar relatórios de cores diferentes.</li>
+      </ul>
+      <p>Cumprindo essas exigências, o menor número de envelopes que ele precisará utilizar é:</p>`,
+    resposta: "B",
+    alternativas: [
+      { l: "A", t: "8;",
+        why: "<strong>Armadilha:</strong> 8 é o MDC, ou seja, a quantidade de relatórios <strong>por envelope</strong>, e não o número de envelopes. A questão pede quantos envelopes." },
+      { l: "B", t: "9;",
+        why: "MDC(32, 40) = 8 relatórios por envelope → verdes: 32 ÷ 8 = <strong>4</strong> envelopes; vermelhos: 40 ÷ 8 = <strong>5</strong> envelopes. Total: 4 + 5 = <strong>9</strong>." },
+      { l: "C", t: "12;",
+        why: "Daria 6 relatórios por envelope (72 ÷ 6 = 12), mas 32 ÷ 6 não é exato. Para chegar a 12 seria preciso misturar cores, o que é proibido." },
+      { l: "D", t: "16;",
+        why: "Não corresponde a uma divisão válida. Com 16 relatórios por envelope, os verdes caberiam em 2, mas 40 ÷ 16 = 2,5: sobrariam vermelhos." },
+      { l: "E", t: "18.",
+        why: "É uma divisão possível, com 4 relatórios por envelope (8 verdes + 10 vermelhos = 18), mas não é a <strong>menor</strong>. 4 é divisor comum, porém não o <strong>maior</strong>." }
+    ],
+    regra: `
+      <p><strong>Regra:</strong> para usar o <strong>menor número</strong> de envelopes, cada um deve levar o <strong>maior número</strong> possível de relatórios. Essa quantidade precisa dividir o 32 e o 40 sem sobra, então é o <strong>MDC (máximo divisor comum)</strong>.</p>
+      <p><strong>Cálculo:</strong> divisores de 32: 1, 2, 4, <strong>8</strong>, 16, 32. Divisores de 40: 1, 2, 4, 5, <strong>8</strong>, 10, 20, 40. Maior comum: <strong>8</strong>. Pela fatoração: 32 = 2⁵ e 40 = 2³ × 5 → fatores comuns: 2³ = 8.</p>
+      <p><strong>Último passo:</strong> divida cada total pelo MDC e <strong>some</strong> os resultados: 32 ÷ 8 + 40 ÷ 8 = 4 + 5 = 9.</p>`,
+    memorizar: [
+      "<strong>MDC:</strong> dividir coisas em grupos <strong>iguais</strong>, do <strong>maior tamanho possível</strong> ou com o <strong>menor número de grupos</strong> (envelopes, caixas, pedaços, equipes).",
+      "<strong>MMC:</strong> quando dois eventos <strong>voltam a acontecer juntos</strong> (ônibus que saem juntos de novo, remédios tomados juntos).",
+      "Atenção ao que a questão pede: o <strong>tamanho de cada grupo</strong> (o próprio MDC, aqui 8) ou a <strong>quantidade de grupos</strong> (a soma das divisões, aqui 9). A banca costuma colocar os dois nas alternativas."
+    ]
+  }
+];
+
+/* ============================================================
+   RENDERIZAÇÃO
+   ============================================================ */
+const lista = document.getElementById("lista");
+const busca = document.getElementById("busca");
+const selDisc = document.getElementById("disciplina");
+const countEl = document.getElementById("count");
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+function hrefLocal(nome) {
+  return nome.split("/").map(encodeURIComponent).join("/");
+}
+
+function renderQuestao(q) {
+  const alts = q.alternativas.map(a => {
+    const ok = a.l === q.resposta;
+    return `<li class="${ok ? "ok" : ""}">
+      <div class="alt-head"><span class="letra">(${a.l})</span><span>${esc(a.t)}</span><span class="mark">${ok ? "✓ correta" : "✗"}</span></div>
+      <div class="why">${a.why}</div>
+    </li>`;
+  }).join("");
+  const memo = q.memorizar && q.memorizar.length
+    ? `<h3>Para memorizar</h3><ul class="memo">${q.memorizar.map(m => `<li>${m}</li>`).join("")}</ul>`
+    : "";
+  const texto = (q.assunto + " " + q.disciplina + " " + q.enunciado.replace(/<[^>]+>/g, " ") + " " +
+                 q.alternativas.map(a => a.t).join(" ")).toLowerCase();
+  return `<details class="q" data-disc="${esc(q.disciplina)}" data-texto="${esc(texto)}">
+    <summary>
+      <span class="num">Questão ${q.numero}</span>
+      <span class="tag">${esc(q.disciplina)}</span>
+      <span class="assunto">${esc(q.assunto)}</span>
+    </summary>
+    <div class="body">
+      <h3>Enunciado</h3>
+      ${q.enunciado}
+      <h3>Alternativas e explicação</h3>
+      <p><span class="gabarito">Resposta: (${q.resposta})</span></p>
+      <ol class="alts">${alts}</ol>
+      <h3>Regra</h3>
+      <div class="regra">${q.regra}</div>
+      ${memo}
+    </div>
+  </details>`;
+}
+
+function linkHtml(l) {
+  const href = l.url ? esc(l.url) : hrefLocal(l.arquivo);
+  return `<a href="${href}" target="_blank" rel="noopener">${esc(l.rotulo)}</a>`;
+}
+
+function render() {
+  document.getElementById("materiais").innerHTML =
+    `<h2>${esc(MATERIAIS.titulo)}</h2><div class="links">${MATERIAIS.links.map(linkHtml).join("")}</div>`;
+
+  lista.innerHTML = PROVAS.map(p => {
+    const qs = QUESTOES.filter(q => q.prova === p.id).sort((a, b) => a.numero - b.numero);
+    const links = p.links.map(l => `<a href="${hrefLocal(l.arquivo)}" target="_blank" rel="noopener">${esc(l.rotulo)}</a>`).join("");
+    const nota = p.nota ? `<span class="note">${esc(p.nota)}</span>` : "";
+    return `<section class="prova" data-prova="${p.id}">
+      <h2>${esc(p.titulo)}</h2>
+      <div class="links">${links}${nota}</div>
+      ${qs.map(renderQuestao).join("") || '<p class="empty">Nenhuma questão ainda.</p>'}
+    </section>`;
+  }).join("");
+
+  const discs = [...new Set(QUESTOES.map(q => q.disciplina))].sort();
+  selDisc.innerHTML = `<option value="">Todas as disciplinas</option>` +
+    discs.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+  filtrar();
+}
+
+function filtrar() {
+  const termo = busca.value.trim().toLowerCase();
+  const disc = selDisc.value;
+  let visiveis = 0;
+  document.querySelectorAll("details.q").forEach(el => {
+    const show = (!disc || el.dataset.disc === disc) && (!termo || el.dataset.texto.includes(termo));
+    el.classList.toggle("hidden", !show);
+    if (show) visiveis++;
+  });
+  document.querySelectorAll("section.prova").forEach(sec => {
+    const temQuestao = sec.querySelector("details.q");
+    const algumaVisivel = sec.querySelector("details.q:not(.hidden)");
+    sec.classList.toggle("hidden", Boolean(temQuestao) && !algumaVisivel && (termo || disc));
+  });
+  countEl.textContent = `${visiveis} de ${QUESTOES.length} questões`;
+}
+
+busca.addEventListener("input", filtrar);
+selDisc.addEventListener("change", filtrar);
+document.getElementById("abrir").addEventListener("click", () =>
+  document.querySelectorAll("details.q:not(.hidden)").forEach(d => d.open = true));
+document.getElementById("fechar").addEventListener("click", () =>
+  document.querySelectorAll("details.q").forEach(d => d.open = false));
+
+render();
+</script>
+</body>
+</html>
